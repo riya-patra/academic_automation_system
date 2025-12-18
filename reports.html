@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Reports</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .portal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        .reports-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .reports-section h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #0077cc;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+        .btn-submit:hover {
+            background: #005fa3;
+        }
+        .student-report-card {
+            background: #f9f9f9;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .student-report-card h3 {
+            color: #0077cc;
+            margin-bottom: 10px;
+        }
+        .student-report-card p {
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+        .status-good {
+            color: green;
+            font-weight: bold;
+        }
+        .status-average {
+            color: orange;
+            font-weight: bold;
+        }
+        .status-bad {
+            color: red;
+            font-weight: bold;
+        }
+        .tips {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            font-style: italic;
+            color: #555;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            font-weight: 600;
+            border: none;
+            border-radius: 30px;
+            color: white;
+            text-decoration: none;
+            background: linear-gradient(90deg, #0077cc, #00c6ff);
+            background-size: 200% 200%;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+        .back-btn:hover {
+            background-position: right center;
+            box-shadow: 0 4px 12px rgba(0, 119, 204, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="portal-header">
+            <h1>Student Performance Reports</h1>
+            <p>Detailed insights into student academic and attendance records</p>
+        </div>
+
+        <div class="reports-section">
+            <h2>Generate Individual Student Report</h2>
+            <div class="form-group">
+                <label for="reportStudentSelect">Select Student:</label>
+                <select id="reportStudentSelect" required>
+                    <option value="">-- Select a Student --</option>
+                </select>
+            </div>
+            <button id="generateSingleReportBtn" class="btn-submit" style="width: auto; padding: 10px 20px;">Generate Report</button>
+            <hr style="margin: 20px 0;">
+            <div id="reportsContainer">
+                <p style="text-align: center;">Select a student and click "Generate Report" to view their performance report.</p>
+            </div>
+        </div>
+
+        <div class="back-link">
+            <a href="faculty.html" class="back-btn" id="backBtn">← Back to Faculty Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        let students = [];
+        let attendanceData = JSON.parse(localStorage.getItem('attendance')) || {};
+        let marksData = JSON.parse(localStorage.getItem('marks')) || {};
+
+        const MONTH_TOTAL_DAYS = 20;
+        const YEAR_TOTAL_DAYS = 240;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStudents();
+            populateReportStudentSelect();
+            document.getElementById('generateSingleReportBtn').addEventListener('click', generateReportForSelectedStudent);
+
+            // Dynamic random gradient for back button
+            const backBtn = document.getElementById("backBtn");
+            backBtn.addEventListener("mouseenter", () => {
+                const color1 = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                const color2 = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                backBtn.style.background = `linear-gradient(90deg, ${color1}, ${color2})`;
+            });
+            backBtn.addEventListener("mouseleave", () => {
+                backBtn.style.background = "linear-gradient(90deg, #0077cc, #00c6ff)";
+            });
+        });
+
+        function loadStudents() {
+            students = JSON.parse(localStorage.getItem('students')) || [];
+        }
+
+        function populateReportStudentSelect() {
+            const studentSelect = document.getElementById('reportStudentSelect');
+            studentSelect.innerHTML = '<option value="">-- Select a Student --</option>'; // Reset options
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.name} (${student.id})`;
+                studentSelect.appendChild(option);
+            });
+        }
+
+        function calculateMonthlyAndYearlyAttendance(studentId) {
+            const studentWeeklyAttendance = attendanceData[studentId] ? attendanceData[studentId]['weekly'] : {};
+            let totalMonthlyPresent = 0;
+            let totalMonthlyAbsent = 0;
+            let totalMonthlyDays = 0;
+            let totalYearlyPresent = 0;
+
+            Object.values(studentWeeklyAttendance).forEach(weekRecord => {
+                totalYearlyPresent += weekRecord.present;
+            });
+
+            const weekNumbers = Object.keys(studentWeeklyAttendance).sort((a, b) => parseInt(a) - parseInt(b));
+            const lastFourWeeks = weekNumbers.slice(-4);
+
+            lastFourWeeks.forEach(weekNum => {
+                const weekRecord = studentWeeklyAttendance[weekNum];
+                totalMonthlyPresent += weekRecord.present;
+                totalMonthlyAbsent += weekRecord.absent;
+                totalMonthlyDays += weekRecord.total;
+            });
+
+            const calculatedYearlyAbsent = YEAR_TOTAL_DAYS - totalYearlyPresent;
+
+            return {
+                monthly: {
+                    present: totalMonthlyPresent,
+                    absent: totalMonthlyAbsent,
+                    total: totalMonthlyDays
+                },
+                yearly: {
+                    present: totalYearlyPresent,
+                    absent: calculatedYearlyAbsent,
+                    total: YEAR_TOTAL_DAYS
+                }
+            };
+        }
+
+        function getOverallCgpa(studentId) {
+            const studentMarks = marksData[studentId];
+            if (!studentMarks || Object.keys(studentMarks).length === 0) {
+                return 0.00;
+            }
+            const semesters = Object.keys(studentMarks).sort((a, b) => parseInt(a) - parseInt(b));
+            let totalCgpaSum = 0;
+            let semesterCount = 0;
+            semesters.forEach(sem => {
+                totalCgpaSum += studentMarks[sem];
+                semesterCount++;
+            });
+            return semesterCount > 0 ? parseFloat((totalCgpaSum / semesterCount).toFixed(2)) : 0.00;
+        }
+
+        function generateReportForSelectedStudent() {
+            const reportsContainer = document.getElementById('reportsContainer');
+            reportsContainer.innerHTML = ''; // Clear previous report
+
+            const studentId = document.getElementById('reportStudentSelect').value;
+            if (!studentId) {
+                reportsContainer.innerHTML = '<p style="text-align: center;">Please select a student to generate the report.</p>';
+                return;
+            }
+
+            const student = students.find(s => s.id === studentId);
+            if (!student) {
+                reportsContainer.innerHTML = '<p style="text-align: center;">Student not found.</p>';
+                return;
+            }
+
+            const reportCard = document.createElement('div');
+            reportCard.className = 'student-report-card';
+
+            const studentName = student.name;
+
+            // Get Attendance Data
+            const studentAttendanceAggregates = calculateMonthlyAndYearlyAttendance(studentId);
+            const yearlyAttendance = studentAttendanceAggregates.yearly;
+            const yearlyPresentPercentage = yearlyAttendance.total > 0 ? (yearlyAttendance.present / yearlyAttendance.total) * 100 : 0;
+
+            // Get Marks Data
+            const overallCgpa = getOverallCgpa(studentId);
+
+            let attendanceStatus = '';
+            let attendanceTips = [];
+            if (yearlyPresentPercentage >= 75) {
+                attendanceStatus = 'Good';
+            } else if (yearlyPresentPercentage >= 50) {
+                attendanceStatus = 'Average';
+                attendanceTips.push('Consider improving your attendance. Regular presence in classes is crucial.');
+            } else {
+                attendanceStatus = 'Bad';
+                attendanceTips.push('Your attendance is very low. Immediate action is needed to improve your presence in classes.');
+            }
+
+            let cgpaStatus = '';
+            let cgpaTips = [];
+            if (overallCgpa >= 7.5) {
+                cgpaStatus = 'Good';
+            } else if (overallCgpa >= 5.0) {
+                cgpaStatus = 'Average';
+                cgpaTips.push('Aim for higher academic performance. Review challenging subjects and seek help.');
+            } else {
+                cgpaStatus = 'Bad';
+                cgpaTips.push('Your CGPA is low. Focus on understanding core concepts and consider extra study sessions.');
+            }
+
+            let overallStatusClass = '';
+            let overallTips = [];
+
+            if (attendanceStatus === 'Good' && cgpaStatus === 'Good') {
+                overallStatusClass = 'status-good';
+                overallTips.push('Excellent overall performance! Keep up the great work.');
+            } else if (attendanceStatus === 'Bad' || cgpaStatus === 'Bad') {
+                overallStatusClass = 'status-bad';
+                overallTips.push('Significant improvement is needed in both attendance and academic performance.');
+                overallTips = overallTips.concat(attendanceTips, cgpaTips); // Combine specific tips
+            } else {
+                overallStatusClass = 'status-average';
+                overallTips.push('Good effort, but there\'s room for improvement. Focus on the areas highlighted below.');
+                overallTips = overallTips.concat(attendanceTips, cgpaTips); // Combine specific tips
+            }
+
+            reportCard.innerHTML = `
+                <h3>${studentName} (${studentId})</h3>
+                <p><strong>Overall Status:</strong> <span class="${overallStatusClass}">${overallStatusClass.replace('status-', '').toUpperCase()}</span></p>
+                <p><strong>Yearly Attendance:</strong> ${yearlyPresentPercentage.toFixed(1)}% (${yearlyAttendance.present} Present / ${yearlyAttendance.total} Total Days)</p>
+                <p><strong>Overall CGPA:</strong> ${overallCgpa.toFixed(2)}</p>
+                <div class="tips">
+                    <h4>Improvement Tips:</h4>
+                    <ul>
+                        ${overallTips.map(tip => `<li>${tip}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            reportsContainer.appendChild(reportCard);
+        }
+    </script>
+</body>
+</html>

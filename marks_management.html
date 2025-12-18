@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marks Management</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .portal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        .marks-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .marks-section h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #0077cc;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+        .btn-submit:hover {
+            background: #005fa3;
+        }
+        .chart-container {
+            display: flex;
+            justify-content: center; /* Center the single chart */
+            margin-top: 30px;
+        }
+        .chart-box {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 80%; /* Adjust width for a single chart */
+            max-width: 800px; /* Max width for readability */
+            text-align: center;
+        }
+        .chart-box canvas {
+            max-width: 100%;
+            height: auto;
+        }
+        .average-cgpa-display {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #0077cc;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 2px solid white;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .back-link a:hover {
+            background: white;
+            color: #333;
+        }
+        /* Custom Alert Modal Styles */
+        .custom-alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000; /* Higher than other modals */
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.3s ease;
+        }
+        .custom-alert-overlay.visible {
+            visibility: visible;
+            opacity: 1;
+        }
+        .custom-alert-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            color: #333;
+        }
+        .custom-alert-content p {
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        .custom-alert-content button {
+            padding: 10px 25px;
+            background: #0077cc;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .custom-alert-content button:hover {
+            background: #005fa3;
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="portal-header">
+            <h1>Marks Management</h1>
+            <p>Input and visualize student academic performance</p>
+        </div>
+
+        <div class="marks-section">
+            <h2>Input Marks</h2>
+            <form id="marksInputForm">
+                <div class="form-group">
+                    <label for="studentSelect">Select Student:</label>
+                    <select id="studentSelect" required>
+                        <option value="">-- Select a Student --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="semesterSelect">Select Semester:</label>
+                    <select id="semesterSelect" required>
+                        <option value="">-- Select Semester --</option>
+                        <option value="1">Semester 1</option>
+                        <option value="2">Semester 2</option>
+                        <option value="3">Semester 3</option>
+                        <option value="4">Semester 4</option>
+                        <option value="5">Semester 5</option>
+                        <option value="6">Semester 6</option>
+                        <option value="7">Semester 7</option>
+                        <option value="8">Semester 8</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="cgpaInput">Semester CGPA:</label>
+                    <input type="number" id="cgpaInput" min="0.00" max="10.00" step="0.01" required>
+                </div>
+                <button type="submit" class="btn-submit">Save Marks</button>
+            </form>
+        </div>
+
+        <div class="marks-section">
+            <h2>Marks Overview</h2>
+            <div id="studentMarksChart" class="chart-container">
+                <!-- Line graph will be dynamically loaded here -->
+                <p style="text-align: center; width: 100%; color: black;">Select a student and save marks to see the graph.</p>
+            </div>
+            <div id="averageCgpaDisplay" class="average-cgpa-display" style="text-align: center;">
+                <!-- Average CGPA will be displayed here -->
+            </div>
+        </div>
+
+        <div class="back-link">
+            <a href="faculty.html">← Back to Faculty Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Custom Alert Modal HTML -->
+    <div id="customAlertModal" class="custom-alert-overlay">
+        <div class="custom-alert-content">
+            <p id="customAlertMessage"></p>
+            <button id="customAlertOkBtn">OK</button>
+        </div>
+    </div>
+
+    <script>
+        let students = [];
+        let marksData = JSON.parse(localStorage.getItem('marks')) || {};
+        let marksChartInstance = null; // To store the Chart.js instance
+
+        function showCustomAlert(message, callback) {
+            const modal = document.getElementById('customAlertModal');
+            const messageElement = document.getElementById('customAlertMessage');
+            const okButton = document.getElementById('customAlertOkBtn');
+
+            messageElement.textContent = message;
+            modal.classList.add('visible');
+
+            // Remove previous event listener to prevent multiple calls
+            okButton.onclick = null; 
+            okButton.onclick = function() {
+                modal.classList.remove('visible');
+                if (callback) {
+                    callback();
+                }
+            };
+
+            // Close on overlay click
+            modal.onclick = function(event) {
+                if (event.target === modal) {
+                    modal.classList.remove('visible');
+                    if (callback) {
+                        callback();
+                    }
+                }
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStudents();
+            populateStudentSelect();
+            document.getElementById('marksInputForm').addEventListener('submit', saveMarks);
+            document.getElementById('studentSelect').addEventListener('change', displayMarksChart);
+        });
+
+        function loadStudents() {
+            students = JSON.parse(localStorage.getItem('students')) || [];
+        }
+
+        function populateStudentSelect() {
+            const studentSelect = document.getElementById('studentSelect');
+            studentSelect.innerHTML = '<option value="">-- Select a Student --</option>'; // Reset options
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.name} (${student.id})`;
+                studentSelect.appendChild(option);
+            });
+        }
+
+        function saveMarks(event) {
+            event.preventDefault();
+            const studentId = document.getElementById('studentSelect').value;
+            const semester = document.getElementById('semesterSelect').value;
+            const cgpa = parseFloat(document.getElementById('cgpaInput').value); // Use parseFloat for decimals
+
+            if (!studentId) {
+                showCustomAlert('Please select a student.');
+                return;
+            }
+            if (!semester) {
+                showCustomAlert('Please select a semester.');
+                return;
+            }
+            if (isNaN(cgpa) || cgpa < 0.00 || cgpa > 10.00) { // Validate CGPA range
+                showCustomAlert('Please enter valid CGPA between 0.00 and 10.00.');
+                return;
+            }
+
+            if (!marksData[studentId]) {
+                marksData[studentId] = {};
+            }
+            marksData[studentId][semester] = cgpa; // Store CGPA directly
+
+            localStorage.setItem('marks', JSON.stringify(marksData));
+            showCustomAlert('CGPA saved successfully!');
+            displayMarksChart(); // Update chart after saving
+        }
+
+        function displayMarksChart() {
+            const studentId = document.getElementById('studentSelect').value;
+            const chartContainer = document.getElementById('studentMarksChart');
+            const averageCgpaDisplay = document.getElementById('averageCgpaDisplay');
+            chartContainer.innerHTML = ''; // Clear previous chart
+            averageCgpaDisplay.innerHTML = ''; // Clear previous average display
+
+            // Destroy existing chart instance if it exists
+            if (marksChartInstance) {
+                marksChartInstance.destroy();
+                marksChartInstance = null;
+            }
+
+            if (!studentId || !marksData[studentId] || Object.keys(marksData[studentId]).length === 0) {
+                chartContainer.innerHTML = '<p style="text-align: center; width: 100%; color: black;">Select a student and save marks to see the graph.</p>';
+                return;
+            }
+
+            const studentMarks = marksData[studentId];
+            const semesters = Object.keys(studentMarks).sort((a, b) => parseInt(a) - parseInt(b));
+            
+            let cumulativeCgpaValues = [];
+            let totalCgpaSum = 0;
+            let semesterCount = 0;
+
+            semesters.forEach(sem => {
+                totalCgpaSum += studentMarks[sem];
+                semesterCount++;
+                cumulativeCgpaValues.push(parseFloat((totalCgpaSum / semesterCount).toFixed(2)));
+            });
+
+            // Calculate overall average CGPA
+            const overallAverageCgpa = semesterCount > 0 ? (totalCgpaSum / semesterCount).toFixed(2) : '0.00';
+            averageCgpaDisplay.textContent = `Overall Average CGPA: ${overallAverageCgpa}`;
+
+
+            const canvas = document.createElement('canvas');
+            canvas.id = `marks-chart-${studentId}`;
+            chartContainer.appendChild(canvas);
+
+            const ctx = canvas.getContext('2d');
+
+            marksChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: semesters.map(sem => `Sem ${sem}`),
+                    datasets: [{
+                        label: 'Cumulative CGPA',
+                        data: cumulativeCgpaValues,
+                        borderColor: 'rgb(75, 192, 192)',
+                        tension: 0.1,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Cumulative CGPA Progression Across Semesters'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10.00, // Max CGPA is 10
+                            title: {
+                                display: true,
+                                text: 'CGPA'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(2);
+                                }
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Semester'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

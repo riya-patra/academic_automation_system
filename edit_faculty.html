@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Faculty</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .portal-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            margin-top: 50px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #0077cc;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .submit-btn:hover {
+            background: #005fa3;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .back-link a {
+            color: #0077cc;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="portal-header">
+            <h1>Edit Faculty Details</h1>
+        </div>
+        <form id="editFacultyForm">
+            <div class="form-group">
+                <label for="facultyId">Faculty ID</label>
+                <input type="text" id="facultyId" required readonly>
+            </div>
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" required>
+            </div>
+            <button type="submit" class="submit-btn">Save Changes</button>
+        </form>
+        <div class="back-link">
+            <a href="faculty_directory.html">← Back to Faculty Directory</a>
+        </div>
+    </div>
+
+    <script>
+        function showCustomAlert(message, callback) {
+            alert(message);
+            if (callback) callback();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const facultyToEditIndex = localStorage.getItem('facultyToEditIndex');
+            let faculty = JSON.parse(localStorage.getItem('faculty')) || [];
+            const facultyIdInput = document.getElementById('facultyId');
+            const nameInput = document.getElementById('name');
+            const editFacultyForm = document.getElementById('editFacultyForm');
+
+            if (facultyToEditIndex === null || !faculty[facultyToEditIndex]) {
+                showCustomAlert('No faculty selected for editing or faculty not found.', function() {
+                    window.location.href = 'faculty_directory.html';
+                });
+                return;
+            }
+
+            const facultyMember = faculty[facultyToEditIndex];
+            facultyIdInput.value = facultyMember.id;
+            nameInput.value = facultyMember.name;
+
+            editFacultyForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                const newName = nameInput.value.trim();
+                
+                if (newName === '') {
+                    showCustomAlert('Faculty name cannot be empty.');
+                    return;
+                }
+
+                faculty[facultyToEditIndex].name = newName;
+                localStorage.setItem('faculty', JSON.stringify(faculty));
+
+                showCustomAlert('Faculty details updated successfully!', function() {
+                    window.location.href = 'faculty_directory.html';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

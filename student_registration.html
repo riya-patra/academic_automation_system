@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .registration-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .registration-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-section {
+            margin-bottom: 40px;
+        }
+        .form-section h3 {
+            color: #0077cc;
+            border-bottom: 2px solid #0077cc;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .form-group input[readonly] {
+            background-color: #f0f0f0;
+        }
+        .course-list {
+            margin-top: 15px;
+        }
+        .course-list .course-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .course-list .course-item input {
+            margin-right: 10px;
+        }
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #0077cc;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s ease;
+            text-align: center;
+        }
+        .btn-submit:hover {
+            background: #005fa3;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-link a {
+            color: #333;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 2px solid #0077cc;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .back-link a:hover {
+            background: #0077cc;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <div class="registration-header">
+            <h1>Academic Profile & Registration</h1>
+        </div>
+
+        <!-- Course Registration Section -->
+        <div class="form-section">
+            <h3>Course Registration</h3>
+            <form id="courseRegistrationForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="semester">Semester</label>
+                        <select id="semester" name="semester" required>
+                            <option value="">-- Select Semester --</option>
+                            <option value="1">1st Semester</option>
+                            <option value="2">2nd Semester</option>
+                            <option value="3">3rd Semester</option>
+                            <option value="4">4th Semester</option>
+                            <option value="5">5th Semester</option>
+                            <option value="6">6th Semester</option>
+                            <option value="7">7th Semester</option>
+                            <option value="8">8th Semester</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="branch">Branch</label>
+                        <select id="branch" name="branch" required>
+                            <option value="">-- Select Branch --</option>
+                            <option value="cse">Computer Science & Engineering</option>
+                            <option value="ece">Electronics & Communication Engineering</option>
+                            <option value="me">Mechanical Engineering</option>
+                            <option value="ce">Civil Engineering</option>
+                            <option value="it">Information Technology</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="course-list" id="courseList">
+                    <!-- Courses will be dynamically loaded here based on semester and branch -->
+                </div>
+                <button type="submit" class="btn-submit">Register Courses</button>
+            </form>
+        </div>
+
+        <!-- Personal Information Section -->
+        <div class="form-section">
+            <h3>Update Personal Information</h3>
+            <form id="personalInfoForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="studentName">Full Name</label>
+                        <input type="text" id="studentName" name="studentName" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentId">Roll Number</label>
+                        <input type="text" id="studentId" name="studentId" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentEmail">Email Address</label>
+                        <input type="email" id="studentEmail" name="studentEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentPhone">Phone Number</label>
+                        <input type="tel" id="studentPhone" name="studentPhone" required>
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="studentAddress">Address</label>
+                        <textarea id="studentAddress" name="studentAddress" rows="3" required></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Update Information</button>
+            </form>
+        </div>
+
+        <!-- Academic Profile Section -->
+        <div class="form-section">
+            <h3>Manage Academic Profile</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Current CGPA</label>
+                    <p id="currentCgpa" style="font-size: 1.2em; font-weight: bold; color: #333;">8.5</p>
+                </div>
+                <div class="form-group">
+                    <label for="profilePicture">Upload Profile Picture</label>
+                    <input type="file" id="profilePicture" name="profilePicture" accept="image/*">
+                </div>
+            </div>
+        </div>
+        
+        <div class="back-link">
+            <a href="student.html">← Back to Student Portal</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Populate student data from localStorage
+            const studentName = localStorage.getItem('loggedInStudentName');
+            const studentId = localStorage.getItem('loggedInStudentId');
+
+            if (studentName && studentId) {
+                document.getElementById('studentName').value = studentName;
+                document.getElementById('studentId').value = studentId;
+            }
+
+            // Dummy course data
+            const courses = {
+                '3_cse': [
+                    { id: 'CS301', name: 'Data Structures' },
+                    { id: 'CS302', name: 'Digital Electronics' },
+                    { id: 'MA301', name: 'Mathematics III' },
+                    { id: 'EC305', name: 'Signals and Systems' }
+                ],
+                '5_cse': [
+                    { id: 'CS501', name: 'Database Management Systems' },
+                    { id: 'CS502', name: 'Operating Systems' },
+                    { id: 'CS503', name: 'Computer Networks' },
+                    { id: 'CS504', name: 'Theory of Computation' }
+                ]
+            };
+
+            const semesterSelect = document.getElementById('semester');
+            const branchSelect = document.getElementById('branch');
+            const courseListDiv = document.getElementById('courseList');
+
+            function updateCourseList() {
+                const semester = semesterSelect.value;
+                const branch = branchSelect.value;
+                const key = `${semester}_${branch}`;
+                
+                courseListDiv.innerHTML = ''; // Clear previous list
+
+                if (courses[key]) {
+                    const courseHeader = document.createElement('h4');
+                    courseHeader.textContent = 'Available Courses:';
+                    courseListDiv.appendChild(courseHeader);
+
+                    courses[key].forEach(course => {
+                        const courseItem = document.createElement('div');
+                        courseItem.className = 'course-item';
+                        courseItem.innerHTML = `
+                            <input type="checkbox" id="${course.id}" name="courses" value="${course.id}">
+                            <label for="${course.id}">${course.name} (${course.id})</label>
+                        `;
+                        courseListDiv.appendChild(courseItem);
+                    });
+                }
+            }
+
+            semesterSelect.addEventListener('change', updateCourseList);
+            branchSelect.addEventListener('change', updateCourseList);
+
+            // Handle form submissions
+            document.getElementById('courseRegistrationForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Course registration submitted successfully!');
+            });
+
+            document.getElementById('personalInfoForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Personal information updated successfully!');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .portal-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            margin-top: 50px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #0077cc;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .submit-btn:hover {
+            background: #005fa3;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .back-link a {
+            color: #0077cc;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="portal-header">
+            <h1>Edit Student Details</h1>
+        </div>
+        <form id="editStudentForm">
+            <div class="form-group">
+                <label for="rollNumber">University Roll Number</label>
+                <input type="text" id="rollNumber" required readonly>
+            </div>
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" required>
+            </div>
+            <div class="form-group">
+                <label for="address">Address</label>
+                <textarea id="address" rows="3" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="branch">Branch</label>
+                <select id="branch" required>
+                    <option value="">-- Select Branch --</option>
+                    <option value="cse">Computer Science & Engineering</option>
+                    <option value="ece">Electronics & Communication Engineering</option>
+                    <option value="me">Mechanical Engineering</option>
+                    <option value="ce">Civil Engineering</option>
+                    <option value="it">Information Technology</option>
+                </select>
+            </div>
+            <button type="submit" class="submit-btn">Save Changes</button>
+        </form>
+        <div class="back-link">
+            <a href="student_directory.html">← Back to Student Directory</a>
+        </div>
+    </div>
+
+    <script>
+        // Generic custom alert function (will be defined globally later)
+        function showCustomAlert(message, callback) {
+            // Placeholder for custom alert logic
+            alert(message); // Use native alert for now
+            if (callback) callback();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const studentToEditIndex = localStorage.getItem('studentToEditIndex');
+            let students = JSON.parse(localStorage.getItem('students')) || [];
+            const rollNumberInput = document.getElementById('rollNumber');
+            const nameInput = document.getElementById('name');
+            const emailInput = document.getElementById('email');
+            const phoneInput = document.getElementById('phone');
+            const addressInput = document.getElementById('address');
+            const branchInput = document.getElementById('branch');
+            const editStudentForm = document.getElementById('editStudentForm');
+
+            // Check if a valid student index is available
+            if (studentToEditIndex === null || !students[studentToEditIndex]) {
+                showCustomAlert('No student selected for editing or student not found.', function() {
+                    window.location.href = 'student_directory.html'; // Redirect back
+                });
+                return; // Stop execution if no valid student
+            }
+
+            const student = students[studentToEditIndex];
+            rollNumberInput.value = student.id;
+            nameInput.value = student.name;
+            emailInput.value = student.email || '';
+            phoneInput.value = student.phone || '';
+            addressInput.value = student.address || '';
+            branchInput.value = student.branch || '';
+
+            editStudentForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                const newName = nameInput.value.trim();
+                const newEmail = emailInput.value.trim();
+                const newPhone = phoneInput.value.trim();
+                const newAddress = addressInput.value.trim();
+                const newBranch = branchInput.value;
+                
+                if (newName === '') {
+                    showCustomAlert('Student name cannot be empty.');
+                    return;
+                }
+
+                // Update the student's details
+                students[studentToEditIndex].name = newName;
+                students[studentToEditIndex].email = newEmail;
+                students[studentToEditIndex].phone = newPhone;
+                students[studentToEditIndex].address = newAddress;
+                students[studentToEditIndex].branch = newBranch;
+
+                localStorage.setItem('students', JSON.stringify(students));
+
+                showCustomAlert('Student details updated successfully!', function() {
+                    window.location.href = 'student_directory.html'; // Redirect back
+                });
+            });
+        });
+    </script>
+</body>
+</html>

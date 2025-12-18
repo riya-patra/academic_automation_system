@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fees Management (Admin)</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .portal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        .fees-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .fees-table th, .fees-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .fees-table th {
+            background-color: #0077cc;
+            color: white;
+        }
+        .fees-table .status-paid {
+            color: green;
+            font-weight: bold;
+        }
+        .fees-table .status-unpaid {
+            color: red;
+            font-weight: bold;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 2px solid white;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .back-link a:hover {
+            background: white;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="portal-header">
+            <h1>Fees Management</h1>
+            <p>Monitor student fee payment status.</p>
+        </div>
+
+        <table class="fees-table">
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Amount Due</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="feesTableBody">
+                <!-- Fees data will be inserted here by JavaScript -->
+            </tbody>
+        </table>
+
+        <div class="back-link">
+            <a href="manage_data.html">← Back to Manage Data</a>
+        </div>
+    </div>
+
+    <script>
+        let students = [];
+        let studentFees = JSON.parse(localStorage.getItem('studentFees')) || {};
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStudents();
+            renderFeesTable();
+        });
+
+        function loadStudents() {
+            students = JSON.parse(localStorage.getItem('students')) || [];
+            // Initialize fees status for new students if not already present
+            students.forEach(student => {
+                if (!studentFees[student.id]) {
+                    studentFees[student.id] = { paid: false, amount: 5000, paymentMode: '' }; // Default amount
+                }
+            });
+            localStorage.setItem('studentFees', JSON.stringify(studentFees));
+        }
+
+        function renderFeesTable() {
+            const tableBody = document.getElementById('feesTableBody');
+            tableBody.innerHTML = '';
+
+            students.forEach(student => {
+                const feeStatus = studentFees[student.id] || { paid: false, amount: 5000, paymentMode: '' };
+                const paymentModeText = feeStatus.paid ? ` (${feeStatus.paymentMode || 'N/A'})` : '';
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>$${feeStatus.amount.toLocaleString()}</td>
+                    <td class="status-${feeStatus.paid ? 'paid' : 'unpaid'}">
+                        ${feeStatus.paid ? 'Paid' : 'Unpaid'}${paymentModeText}
+                    </td>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

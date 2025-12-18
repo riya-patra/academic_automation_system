@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Results</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .portal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        .results-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .results-section h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .student-report-card { /* Reusing style from reports.html */
+            background: #f9f9f9;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .student-report-card h3 {
+            color: #0077cc;
+            margin-bottom: 10px;
+        }
+        .student-report-card p {
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+        .status-good {
+            color: green;
+            font-weight: bold;
+        }
+        .status-average {
+            color: orange;
+            font-weight: bold;
+        }
+        .status-bad {
+            color: red;
+            font-weight: bold;
+        }
+        .tips {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            font-style: italic;
+            color: #555;
+        }
+        .semester-cgpa-table {
+            width: 80%;
+            max-width: 800px;
+            margin: 30px auto;
+            border-collapse: collapse;
+            background: #f9f9f9;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .semester-cgpa-table th, .semester-cgpa-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .semester-cgpa-table th {
+            background-color: #0077cc;
+            color: white;
+        }
+        .semester-cgpa-table tbody tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 2px solid white;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .back-link a:hover {
+            background: white;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="portal-header">
+            <h1>My Academic Results</h1>
+            <p>Your performance overview and semester-wise breakdown</p>
+        </div>
+
+        <div class="results-section">
+            <div id="studentReportContainer">
+                <!-- Student report card will be loaded here -->
+                <p style="text-align: center;">Loading your results...</p>
+            </div>
+
+            <h2 style="text-align: center; margin-top: 40px;">Semester-wise CGPA</h2>
+            <table id="semesterCgpaTable" class="semester-cgpa-table">
+                <thead>
+                    <tr>
+                        <th>Semester</th>
+                        <th>CGPA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Semester CGPA data will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="back-link">
+            <a href="student.html">← Back to Student Portal</a>
+        </div>
+    </div>
+
+    <script>
+        let students = [];
+        let attendanceData = JSON.parse(localStorage.getItem('attendance')) || {};
+        let marksData = JSON.parse(localStorage.getItem('marks')) || {};
+
+        const MONTH_TOTAL_DAYS = 20;
+        const YEAR_TOTAL_DAYS = 240;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStudents();
+            generateStudentResults();
+        });
+
+        function loadStudents() {
+            students = JSON.parse(localStorage.getItem('students')) || [];
+        }
+
+        function calculateMonthlyAndYearlyAttendance(studentId) {
+            const studentWeeklyAttendance = attendanceData[studentId] ? attendanceData[studentId]['weekly'] : {};
+            let totalMonthlyPresent = 0;
+            let totalMonthlyAbsent = 0;
+            let totalMonthlyDays = 0;
+            let totalYearlyPresent = 0;
+
+            Object.values(studentWeeklyAttendance).forEach(weekRecord => {
+                totalYearlyPresent += weekRecord.present;
+            });
+
+            const weekNumbers = Object.keys(studentWeeklyAttendance).sort((a, b) => parseInt(a) - parseInt(b));
+            const lastFourWeeks = weekNumbers.slice(-4);
+
+            lastFourWeeks.forEach(weekNum => {
+                const weekRecord = studentWeeklyAttendance[weekNum];
+                totalMonthlyPresent += weekRecord.present;
+                totalMonthlyAbsent += weekRecord.absent;
+                totalMonthlyDays += weekRecord.total;
+            });
+
+            const calculatedYearlyAbsent = YEAR_TOTAL_DAYS - totalYearlyPresent;
+
+            return {
+                monthly: {
+                    present: totalMonthlyPresent,
+                    absent: totalMonthlyAbsent,
+                    total: totalMonthlyDays
+                },
+                yearly: {
+                    present: totalYearlyPresent,
+                    absent: calculatedYearlyAbsent,
+                    total: YEAR_TOTAL_DAYS
+                }
+            };
+        }
+
+        function getOverallCgpa(studentId) {
+            const studentMarks = marksData[studentId];
+            if (!studentMarks || Object.keys(studentMarks).length === 0) {
+                return 0.00;
+            }
+            const semesters = Object.keys(studentMarks).sort((a, b) => parseInt(a) - parseInt(b));
+            let totalCgpaSum = 0;
+            let semesterCount = 0;
+            semesters.forEach(sem => {
+                totalCgpaSum += studentMarks[sem];
+                semesterCount++;
+            });
+            return semesterCount > 0 ? parseFloat((totalCgpaSum / semesterCount).toFixed(2)) : 0.00;
+        }
+
+        function generateStudentResults() {
+            const studentReportContainer = document.getElementById('studentReportContainer');
+            const semesterCgpaTableBody = document.getElementById('semesterCgpaTable').getElementsByTagName('tbody')[0];
+            studentReportContainer.innerHTML = ''; // Clear loading message
+            semesterCgpaTableBody.innerHTML = ''; // Clear table content
+
+            const loggedInStudentName = localStorage.getItem('loggedInStudentName');
+            const loggedInStudent = students.find(student => student.name.toLowerCase() === loggedInStudentName.toLowerCase());
+
+            if (!loggedInStudent) {
+                studentReportContainer.innerHTML = '<p style="text-align: center;">Could not retrieve your student ID. Please log in again.</p>';
+                semesterCgpaTableBody.innerHTML = '<tr><td colspan="2" style="text-align: center;">No student data found.</td></tr>';
+                return;
+            }
+
+            const studentName = loggedInStudent.name;
+            const studentId = loggedInStudent.id;
+
+            // Generate Report Card (similar to reports.html)
+            const reportCard = document.createElement('div');
+            reportCard.className = 'student-report-card';
+
+            // Get Attendance Data
+            const studentAttendanceAggregates = calculateMonthlyAndYearlyAttendance(studentId);
+            const yearlyAttendance = studentAttendanceAggregates.yearly;
+            const yearlyPresentPercentage = yearlyAttendance.total > 0 ? (yearlyAttendance.present / yearlyAttendance.total) * 100 : 0;
+
+            // Get Marks Data
+            const overallCgpa = getOverallCgpa(studentId);
+
+            let attendanceStatus = '';
+            let attendanceTips = [];
+            if (yearlyPresentPercentage >= 75) {
+                attendanceStatus = 'Good';
+            } else if (yearlyPresentPercentage >= 50) {
+                attendanceStatus = 'Average';
+                attendanceTips.push('Consider improving your attendance. Regular presence in classes is crucial.');
+            } else {
+                attendanceStatus = 'Bad';
+                attendanceTips.push('Your attendance is very low. Immediate action is needed to improve your presence in classes.');
+            }
+
+            let cgpaStatus = '';
+            let cgpaTips = [];
+            if (overallCgpa >= 7.5) {
+                cgpaStatus = 'Good';
+            } else if (overallCgpa >= 5.0) {
+                cgpaStatus = 'Average';
+                cgpaTips.push('Aim for higher academic performance. Review challenging subjects and seek help.');
+            } else {
+                cgpaStatus = 'Bad';
+                cgpaTips.push('Your CGPA is low. Focus on understanding core concepts and consider extra study sessions.');
+            }
+
+            let overallStatusClass = '';
+            let overallTips = [];
+
+            if (attendanceStatus === 'Good' && cgpaStatus === 'Good') {
+                overallStatusClass = 'status-good';
+                overallTips.push('Excellent overall performance! Keep up the great work.');
+            } else if (attendanceStatus === 'Bad' || cgpaStatus === 'Bad') {
+                overallStatusClass = 'status-bad';
+                overallTips.push('Significant improvement is needed in both attendance and academic performance.');
+                overallTips = overallTips.concat(attendanceTips, cgpaTips); // Combine specific tips
+            } else {
+                overallStatusClass = 'status-average';
+                overallTips.push('Good effort, but there\'s room for improvement. Focus on the areas highlighted below.');
+                overallTips = overallTips.concat(attendanceTips, cgpaTips); // Combine specific tips
+            }
+
+            reportCard.innerHTML = `
+                <h3>${studentName} (${studentId})</h3>
+                <p><strong>Overall Status:</strong> <span class="${overallStatusClass}">${overallStatusClass.replace('status-', '').toUpperCase()}</span></p>
+                <p><strong>Yearly Attendance:</strong> ${yearlyPresentPercentage.toFixed(1)}% (${yearlyAttendance.present} Present / ${yearlyAttendance.total} Total Days)</p>
+                <p><strong>Overall CGPA:</strong> ${overallCgpa.toFixed(2)}</p>
+                <div class="tips">
+                    <h4>Improvement Tips:</h4>
+                    <ul>
+                        ${overallTips.map(tip => `<li>${tip}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+            studentReportContainer.appendChild(reportCard);
+
+            // Populate Semester-wise CGPA Table (similar to grade_tracker.html)
+            const studentMarks = marksData[studentId];
+            if (!studentMarks || Object.keys(studentMarks).length === 0) {
+                semesterCgpaTableBody.innerHTML = '<tr><td colspan="2" style="text-align: center;">No semester-wise CGPA data found.</td></tr>';
+                return;
+            }
+
+            const semesters = Object.keys(studentMarks).sort((a, b) => parseInt(a) - parseInt(b));
+
+            semesters.forEach(sem => {
+                const row = semesterCgpaTableBody.insertRow();
+                const semesterCell = row.insertCell();
+                const cgpaCell = row.insertCell();
+                semesterCell.textContent = `Semester ${sem}`;
+                cgpaCell.textContent = parseFloat(studentMarks[sem]).toFixed(2); // Display individual semester CGPA
+            });
+        }
+    </script>
+</body>
+</html>

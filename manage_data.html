@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Data</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .portal-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .portal-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .portal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+        }
+        .portal-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        .portal-card p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .portal-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #0077cc;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .portal-btn:hover {
+            background: #005fa3;
+            transform: scale(1.05);
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 2px solid white;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .back-link a:hover {
+            background: white;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="portal-header">
+            <h1>Manage Data</h1>
+            <p>Select a data management option.</p>
+        </div>
+
+        <div class="portal-grid">
+            <div class="portal-card">
+                <h3>Fees Management</h3>
+                <p>Manage student fee payment status and generate reports.</p>
+                <a href="fees_management_admin.html" class="portal-btn">Go to Fees Management</a>
+            </div>
+            <!-- Add other data management options here if needed -->
+        </div>
+
+        <div class="back-link">
+            <a href="admin_dashboard.html">← Back to Admin Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

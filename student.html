@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .portal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .portal-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .portal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+        }
+        .portal-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        .portal-card p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .portal-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #0077cc;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .portal-btn:hover {
+            background: #005fa3;
+            transform: scale(1.05);
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 2px solid white;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .back-link a:hover {
+            background: white;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="portal-header">
+            <h1 id="greetingMessage">Student Portal</h1>
+            <p>Welcome to your academic automation dashboard</p>
+        </div>
+        
+        <div class="portal-grid">
+            <div class="portal-card">
+                <h3>📝 Registration</h3>
+                <p>Complete your course registration, update personal information, and manage your academic profile.</p>
+                <a href="student_registration.html" class="portal-btn">Register Now</a>
+            </div>
+            
+            <div class="portal-card">
+                <h3>🔔 Result Notifications</h3>
+                <p>Request and receive notifications about your exam results, grades, and academic progress updates.</p>
+                <a href="student_results.html" class="portal-btn">Request Results</a>
+            </div>
+            
+            <div class="portal-card">
+                <h3>📚 Course Materials</h3>
+                <p>Access your course materials, assignments, and study resources in one centralized location.</p>
+                <a href="AllSem23.pdf" class="portal-btn" target="_blank">View Materials</a>
+            </div>
+            
+            <div class="portal-card">
+                <h3>📊 Grade Tracker</h3>
+                <p>Monitor your academic performance with real-time grade tracking and progress analytics.</p>
+                <a href="grade_tracker.html" class="portal-btn">View Grades</a>
+            </div>
+
+            <div class="portal-card">
+                <h3>💳 Fees Payment</h3>
+                <p>View your fee details and make payments online.</p>
+                <a href="fees.html" class="portal-btn">Pay Fees</a>
+            </div>
+
+            <div class="portal-card">
+                <h3>📝 Assignment</h3>
+                <p>Submit your assignments and view your grades.</p>
+                <a href="assignment.html" class="portal-btn">Submit Now</a>
+            </div>
+        </div>
+        
+        <div class="back-link">
+            <a href="index.html">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loggedInStudentName = localStorage.getItem('loggedInStudentName');
+            const greetingMessageElement = document.getElementById('greetingMessage');
+
+            if (loggedInStudentName) {
+                const currentTime = new Date();
+                const hour = currentTime.getHours();
+                let greeting = '';
+
+                if (hour >= 5 && hour < 12) {
+                    greeting = 'Good Morning';
+                } else if (hour >= 12 && hour < 18) {
+                    greeting = 'Good Afternoon';
+                } else {
+                    greeting = 'Good Evening';
+                }
+
+                greetingMessageElement.textContent = `${greeting}, ${loggedInStudentName}!`
+            } else {
+                // If no name is found, redirect to login or show a generic message
+                greetingMessageElement.textContent = 'Welcome to Student Portal!';
+                // Optionally, redirect to login page if no user is logged in
+                // window.location.href = 'student_login.html';
+            }
+        });
+    </script>
+</body>
+</html>

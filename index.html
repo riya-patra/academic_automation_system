@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Website</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            scroll-behavior: smooth;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url("havard background image.jpg") center/cover no-repeat fixed;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 60px 20px 20px 20px;
+            flex-wrap: wrap;
+        }
+        .welcome-section h1 {
+            color: white;
+            font-size: 3em;
+            text-align: center;
+        }
+        .brand-logo {
+            width: 100px;
+            height: auto;
+        }
+
+        /* Modern Navbar */
+        .navbar {
+            margin: 20px auto;
+            width: 90%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.25);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        .navbar:hover {
+            background: rgba(255,255,255,0.15);
+        }
+        .navbar-brand {
+            color: white;
+            font-size: 1.6em;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+        }
+        .nav-links ul {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+        }
+        .nav-links li a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .nav-links li a:hover, .nav-links li a.active {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Portal Section */
+        .row {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+            flex-wrap: wrap;
+        }
+        .course-col {
+            flex-basis: 30%;
+            background: rgba(255,255,255,0.95);
+            border-radius: 10px;
+            margin-bottom: 1%;
+            padding: 10px 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+        .course-col:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.3);
+        }
+        .course-col h3 {
+            text-align: center;
+            margin: 5px 0;
+            color: #333;
+        }
+        .course-col img {
+            width: 80%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 8px;
+        }
+
+        /* Footer */
+        footer {
+            background: #0077cc;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            margin-top: 20px;
+        }
+
+        /* Responsive Navbar */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                padding: 10px 20px;
+            }
+            .nav-links ul {
+                flex-direction: column;
+                gap: 8px;
+                margin-top: 8px;
+            }
+            .row {
+                flex-direction: column;
+            }
+        }
+
+        /* Assistant Button */
+        .assistant-button {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #0077cc, #005fa3);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 60px;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 119, 204, 0.4);
+            transition: all 0.3s ease;
+            z-index: 2001;
+        }
+        .assistant-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0,119,204,0.6);
+        }
+
+        /* Assistant Window */
+        .assistant-window {
+            display: none;
+            position: fixed;
+            bottom: 150px;
+            right: 20px;
+            width: 300px;
+            max-width: 90%;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+            font-family: sans-serif;
+        }
+        .assistant-header {
+            padding: 10px 15px;
+            background-color: #0077cc;
+            color: white;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .assistant-body {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .user-message {
+            align-self: flex-end;
+            background: #dcf8c6;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 80%;
+            margin: 10px 0;
+        }
+        .assistant-message {
+            align-self: flex-start;
+            background: #f1f0f0;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 80%;
+            margin: 10px 0;
+        }
+        #userInput {
+            flex-grow: 1;
+            border-radius: 20px;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+        }
+        #sendButton {
+            background: #0077cc;
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            border: none;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        #sendButton:hover { background: #005fa3; }
+
+    </style>
+</head>
+<body>
+    <!-- Welcome Section -->
+    <div class="welcome-section" id="home">
+        <img class="brand-logo" src="havad logo.jpg" alt="Logo">
+        <h1>Welcome to Our College</h1>
+        <img class="brand-logo" src="havad logo.jpg" alt="Logo">
+    </div>
+
+    <!-- Navbar -->
+    <div class="navbar" id="navbar">
+        <div class="navbar-brand">Academic Automation System</div>
+        <div class="nav-links">
+            <ul>
+                <li><a href="#home" class="active">Home</a></li>
+                <li><a href="#student">Student</a></li>
+                <li><a href="#faculty">Faculty</a></li>
+                <li><a href="#admin">Admin</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Portal Section -->
+    <section class="row" id="student">
+        <a class="course-col" href="student_login.html">
+            <h3>Student Portal</h3>
+            <img src="student pic .jpg" alt="Student">
+        </a>
+        <a class="course-col" href="faculty.html">
+            <h3>Faculty Dashboard</h3>
+            <img src="faculty.jpg" alt="Faculty">
+        </a>
+        <a class="course-col" href="admin.html">
+            <h3>Administrative Tools</h3>
+            <img src="admin (2).jpg" alt="Admin">
+        </a>
+    </section>
+
+    <!-- Assistant Button -->
+    <div id="assistantButton" class="assistant-button">
+        <i class="fa-solid fa-hand-sparkles fa-beat"></i>
+    </div>
+
+    <!-- Assistant Window -->
+    <div id="assistantWindow" class="assistant-window">
+        <div class="assistant-header">
+            <span>Assistant</span>
+            <span id="closeAssistant" style="cursor:pointer">&times;</span>
+        </div>
+        <div class="assistant-body" id="assistantBody">
+            <div class="assistant-message">Hello! How can I help you?</div>
+        </div>
+        <div style="display:flex; padding:10px;">
+            <input type="text" id="userInput" placeholder="Type a message...">
+            <button id="sendButton"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <p>&copy; 2025 My Website</p>
+    </footer>
+
+    <script>
+        // Assistant toggle
+        const assistantButton = document.getElementById("assistantButton");
+        const assistantWindow = document.getElementById("assistantWindow");
+        const closeAssistant = document.getElementById("closeAssistant");
+        assistantButton.onclick = () => { assistantWindow.style.display = "block"; }
+        closeAssistant.onclick = () => { assistantWindow.style.display = "none"; }
+
+        // Send message
+        const sendButton = document.getElementById("sendButton");
+        const userInput = document.getElementById("userInput");
+        const assistantBody = document.getElementById("assistantBody");
+
+        sendButton.onclick = () => {
+            const message = userInput.value.trim();
+            if(message){
+                const userMsgDiv = document.createElement("div");
+                userMsgDiv.className = "user-message";
+                userMsgDiv.textContent = message;
+                assistantBody.appendChild(userMsgDiv);
+                userInput.value = "";
+
+                // Dummy assistant response
+                const assistantMsgDiv = document.createElement("div");
+                assistantMsgDiv.className = "assistant-message";
+                assistantMsgDiv.textContent = "You said: " + message;
+                assistantBody.appendChild(assistantMsgDiv);
+
+                assistantBody.scrollTop = assistantBody.scrollHeight;
+            }
+        }
+
+        // Active link highlighting
+        const sections = document.querySelectorAll("section, .welcome-section");
+        const navLinks = document.querySelectorAll(".nav-links li a");
+
+        window.addEventListener("scroll", () => {
+            let current = "";
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 150;
+                if(scrollY >= sectionTop) current = section.getAttribute("id");
+            });
+            navLinks.forEach(link => {
+                link.classList.remove("active");
+                if(link.getAttribute("href") === "#" + current){
+                    link.classList.add("active");
+                }
+            });
+        });
+    </script>
+</body>
+</html>

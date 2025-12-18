@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .login-container{
+            max-width: 420px;
+            margin: 60px auto;
+            background: rgba(255,255,255,0.95);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+        .login-header{
+            text-align: center;
+            color: white;
+            margin: 20px 0 10px;
+        }
+        .login-title{
+            text-align: center;
+            margin-bottom: 16px;
+            color: #333;
+        }
+        .form-group{
+            margin-bottom: 14px;
+        }
+        label{
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #333;
+        }
+        input[type="text"]{
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .btn{
+            width: 48%;
+            display: inline-block;
+            padding: 12px 16px;
+            background: #0077cc;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none; /* removes underline */
+            line-height: normal;   /* ensures vertical centering */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .btn:hover{ 
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+        .btn-group{
+            display: flex;
+            justify-content: space-between;
+            gap: 4%;
+        }
+        .error{ color: #c62828; margin-top: 8px; min-height: 20px; }
+        .hint{ font-size: 12px; color: #666; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="login-header">
+        <h1>Student Portal Login</h1>
+        <p>Please enter your University Roll No and Name</p>
+    </div>
+
+    <div class="login-container" role="form" aria-label="Student Login Form">
+        <h2 class="login-title">Sign In</h2>
+        <form id="studentLoginForm">
+            <div class="form-group">
+                <label for="roll">University Roll No</label>
+                <input id="roll" name="roll" type="text" value="" required>
+            </div>
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input id="name" name="name" type="text" value="" required>
+            </div>
+            <div class="btn-group">
+                <button type="submit" class="btn" id="loginBtn">Login</button>
+                <a href="index.html" class="btn" id="homeBtn">Home</a>
+            </div>
+            <div id="error" class="error" aria-live="polite"></div>
+            <div class="hint"></div>
+        </form>
+    </div>
+
+    <script>
+        // Handle login form
+        (function(){
+            var form = document.getElementById('studentLoginForm');
+            var errorEl = document.getElementById('error');
+
+            form.addEventListener('submit', function(e){
+                e.preventDefault();
+                errorEl.textContent = '';
+
+                var enteredName = (document.getElementById('name').value || '').trim();
+                var enteredRoll = (document.getElementById('roll').value || '').trim();
+
+                const students = JSON.parse(localStorage.getItem('students')) || [];
+
+                const studentFound = students.some(student => {
+                    return student.name.toLowerCase() === enteredName.toLowerCase() && student.id === enteredRoll;
+                });
+
+                if(studentFound){
+                    localStorage.setItem('loggedInStudentName', enteredName);
+                    localStorage.setItem('loggedInStudentId', enteredRoll);
+                    window.location.href = 'student.html';
+                } else {
+                    errorEl.textContent = 'Invalid name or roll number. Please try again.';
+                }
+            });
+        })();
+
+        // Dynamic gradient hover effect
+        function randomGradient(){
+            const color1 = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            const color2 = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            return `linear-gradient(90deg, ${color1}, ${color2})`;
+        }
+
+        const buttons = document.querySelectorAll('.btn');
+        buttons.forEach(btn => {
+            btn.addEventListener('mouseenter', () => {
+                btn.style.background = randomGradient();
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.background = "#0077cc";
+            });
+        });
+    </script>
+</body>
+</html>

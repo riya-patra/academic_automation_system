@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fees Payment</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .portal-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        .fees-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .fees-table th, .fees-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .fees-table th {
+            background-color: #0077cc;
+            color: white;
+        }
+        .total-row td {
+            font-weight: bold;
+        }
+        .pay-now-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .pay-now-btn:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 2px solid white;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        @keyframes flowingGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .flowing {
+            animation: flowingGradient 4s ease infinite;
+            background-size: 300% 300%;
+        }
+
+        /* Custom Alert Modal Styles */
+        .custom-alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.3s ease;
+        }
+        .custom-alert-overlay.visible {
+            visibility: visible;
+            opacity: 1;
+        }
+        .custom-alert-content {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            color: #333;
+        }
+        .custom-alert-content h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .custom-alert-content p {
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        .custom-alert-content button {
+            padding: 10px 25px;
+            background: #0077cc;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+        }
+        .custom-alert-content button:hover {
+            background: #005fa3;
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="portal-header">
+            <h1>Fees Payment</h1>
+            <p>Review your fee details and proceed with the payment.</p>
+        </div>
+
+        <table class="fees-table">
+            <thead>
+                <tr>
+                    <th>Fee Component</th>
+                    <th>Amount (USD)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Tuition Fees</td>
+                    <td>$5,000</td>
+                </tr>
+                <tr>
+                    <td>Hostel Fees</td>
+                    <td>$1,500</td>
+                </tr>
+                <tr>
+                    <td>Exam Fees</td>
+                    <td>$200</td>
+                </tr>
+                <tr>
+                    <td>Library Fees</td>
+                    <td>$50</td>
+                </tr>
+                <tr class="total-row">
+                    <td>Total</td>
+                    <td>$6,750</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div class="form-group" style="display: inline-block; margin-right: 20px;">
+                <label style="color: white; margin-bottom: 10px; display: block;">Mode of Payment:</label>
+                <input type="radio" id="paymentModeOnline" name="paymentMode" value="Online" checked style="margin-right: 5px;">
+                <label for="paymentModeOnline" style="color: white; margin-right: 15px;">Online</label>
+                <input type="radio" id="paymentModeCash" name="paymentMode" value="Cash" style="margin-right: 5px;">
+                <label for="paymentModeCash" style="color: white;">Cash</label>
+            </div>
+            <a href="#" class="pay-now-btn" id="payNowBtn">Pay Now</a>
+        </div>
+
+        <div class="back-link">
+            <a href="student.html">← Back to Student Portal</a>
+        </div>
+    </div>
+
+    <!-- Payment Summary Modal -->
+    <div id="paymentSummaryModal" class="custom-alert-overlay">
+        <div class="custom-alert-content" style="max-width: 500px; padding: 40px; text-align: left;">
+            <h2 id="summaryTitle" style="text-align: center; color: #0077cc; margin-bottom: 25px; font-size: 1.8em;">Payment Receipt</h2>
+            <p style="font-size: 1.1em; margin-bottom: 8px;"><strong>Receipt No:</strong> <span id="summaryReceiptNo"></span></p>
+            <p style="font-size: 1.1em; margin-bottom: 8px;"><strong>Transaction ID:</strong> <span id="summaryTransactionId"></span></p>
+            <hr style="border-top: 1px dashed #ccc; margin: 20px 0;">
+            <p style="font-size: 1.1em; margin-bottom: 8px;"><strong>Student ID:</strong> <span id="summaryStudentId"></span></p>
+            <p style="font-size: 1.1em; margin-bottom: 8px;"><strong>Student Name:</strong> <span id="summaryStudentName"></span></p>
+            <p style="font-size: 1.1em; margin-bottom: 8px;"><strong>Payment For:</strong> Tuition & Fees</p>
+            <p style="font-size: 1.1em; margin-bottom: 8px;"><strong>Amount Paid:</strong> <span id="summaryAmountPaid" style="color: #28a745; font-weight: bold;"></span></p>
+            <p style="font-size: 1.1em; margin-bottom: 8px;"><strong>Payment Date:</strong> <span id="summaryPaymentDate"></span></p>
+            <hr style="border-top: 1px dashed #ccc; margin: 20px 0;">
+            <p style="text-align: center; font-style: italic; color: #555;">Thank you for your payment!</p>
+            <button id="summaryOkBtn" style="display: block; margin: 25px auto 0 auto; padding: 12px 35px; font-size: 1.1em;">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Dynamic gradient for Back button ---
+        function generateRandomColor() {
+            const r = Math.floor(Math.random() * 255);
+            const g = Math.floor(Math.random() * 255);
+            const b = Math.floor(Math.random() * 255);
+            return `rgb(${r},${g},${b})`;
+        }
+
+        const backBtn = document.querySelector('.back-link a');
+        backBtn.addEventListener('mouseover', () => {
+            const c1 = generateRandomColor();
+            const c2 = generateRandomColor();
+            const c3 = generateRandomColor();
+            backBtn.style.backgroundImage = `linear-gradient(45deg, ${c1}, ${c2}, ${c3})`;
+            backBtn.classList.add('flowing');
+            backBtn.style.color = 'white';
+        });
+        backBtn.addEventListener('mouseout', () => {
+            backBtn.classList.remove('flowing');
+            backBtn.style.backgroundImage = 'none';
+            backBtn.style.color = 'white';
+        });
+
+        // --- Payment Logic ---
+        document.getElementById('payNowBtn').addEventListener('click', function(event) {
+            event.preventDefault();
+            const loggedInStudentId = localStorage.getItem('loggedInStudentId');
+            if (!loggedInStudentId) {
+                alert('Please log in to pay fees.');
+                return;
+            }
+
+            const paymentMode = document.querySelector('input[name="paymentMode"]:checked').value;
+
+            // Random Receipt No
+            const receiptNo = 'R' + Math.floor(Math.random() * 1000000);
+            let transactionId = '';
+            if (paymentMode === 'Online') {
+                transactionId = 'TX' + Math.floor(Math.random() * 1000000000);
+            }
+
+            let studentFees = JSON.parse(localStorage.getItem('studentFees')) || {};
+            studentFees[loggedInStudentId] = { paid: true, amount: 6750, paymentMode, receiptNo, transactionId };
+            localStorage.setItem('studentFees', JSON.stringify(studentFees));
+
+            // Show payment summary
+            showPaymentSummary(loggedInStudentId, studentFees[loggedInStudentId].amount, receiptNo, transactionId);
+        });
+
+        function showPaymentSummary(studentId, amountPaid, receiptNo, transactionId) {
+            const studentsData = JSON.parse(localStorage.getItem('students')) || [];
+            const student = studentsData.find(s => s.id === studentId);
+            const studentName = student ? student.name : 'N/A';
+            const paymentDate = new Date().toLocaleDateString();
+
+            document.getElementById('summaryStudentId').textContent = studentId;
+            document.getElementById('summaryStudentName').textContent = studentName;
+            document.getElementById('summaryAmountPaid').textContent = `$${amountPaid.toLocaleString()}`;
+            document.getElementById('summaryPaymentDate').textContent = paymentDate;
+            document.getElementById('summaryReceiptNo').textContent = receiptNo;
+            document.getElementById('summaryTransactionId').textContent = transactionId || 'N/A';
+
+            const modal = document.getElementById('paymentSummaryModal');
+            modal.classList.add('visible');
+
+            document.getElementById('summaryOkBtn').onclick = function() {
+                modal.classList.remove('visible');
+                window.location.href = 'student.html';
+            };
+
+            modal.onclick = function(event) {
+                if (event.target === modal) {
+                    modal.classList.remove('visible');
+                    window.location.href = 'student.html';
+                }
+            };
+        }
+    </script>
+</body>
+</html>

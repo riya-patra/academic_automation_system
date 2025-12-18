@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .portal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .portal-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .portal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+        }
+        .portal-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        .portal-card p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .portal-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #0077cc;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .portal-btn:hover {
+            background: #005fa3;
+            transform: scale(1.05);
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 2px solid white;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        .back-link a:hover {
+            background: white;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="portal-header">
+            <h1>Faculty Dashboard</h1>
+            <p>Manage your courses and student data efficiently</p>
+        </div>
+        
+        <div class="portal-grid">
+            <div class="portal-card">
+                <h3>📊 Reports</h3>
+                <p>Generate comprehensive reports on student performance, course analytics, and institutional metrics.</p>
+                <a href="reports.html" class="portal-btn">Generate Reports</a>
+            </div>
+            
+            <div class="portal-card">
+                <h3>🔔 Notifications</h3>
+                <p>Send and manage notifications to students about assignments, grades, and important announcements.</p>
+                <a href="#" class="portal-btn">Manage Notifications</a>
+            </div>
+            
+            <div class="portal-card">
+                <h3>📝 Marks Management</h3>
+                <p>Input, edit, and manage student grades, assignments, and examination results efficiently.</p>
+                <a href="marks_management.html" class="portal-btn">Manage Marks</a>
+            </div>
+            
+            <div class="portal-card">
+                <h3>📅 Attendance Tracker</h3>
+                <p>Track student attendance, generate attendance reports, and manage class participation records.</p>
+                <a href="attendance_tracker.html" class="portal-btn">Track Attendance</a>
+            </div>
+            
+            <div class="portal-card">
+                <h3>📚 Course Content</h3>
+                <p>Upload, organize, and manage course materials, assignments, and educational resources.</p>
+                <a href="AllSem23.pdf" class="portal-btn" target="_blank">Manage Content</a>
+            </div>
+            
+            <div class="portal-card">
+                <h3>👥 Student Directory</h3>
+                <p>Access student profiles, contact information, and academic history for better engagement.</p>
+                <a href="student_directory.html" class="portal-btn">View Students</a>
+            </div>
+        </div>
+        
+        <div class="back-link">
+            <a href="index.html">← Back to Home</a>
+        </div>
+    </div>
+</body>
+</html>

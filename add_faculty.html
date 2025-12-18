@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Faculty</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .portal-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            margin-top: 50px;
+        }
+        .portal-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #0077cc;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .submit-btn:hover {
+            background: #005fa3;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .back-link a {
+            color: #0077cc;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="portal-header">
+            <h1>Add New Faculty</h1>
+        </div>
+        <form id="addFacultyForm">
+            <div class="form-group">
+                <label for="facultyId">Faculty ID</label>
+                <input type="text" id="facultyId" required>
+            </div>
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" required>
+            </div>
+            <button type="submit" class="submit-btn">Add Faculty</button>
+        </form>
+        <div class="back-link">
+            <a href="faculty_directory.html">← Back to Faculty Directory</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('addFacultyForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const facultyId = document.getElementById('facultyId').value;
+            const name = document.getElementById('name').value;
+
+            const newFaculty = {
+                id: facultyId,
+                name: name
+            };
+
+            let faculty = JSON.parse(localStorage.getItem('faculty')) || [];
+            faculty.push(newFaculty);
+            localStorage.setItem('faculty', JSON.stringify(faculty));
+
+            window.location.href = 'faculty_directory.html';
+        });
+    </script>
+</body>
+</html>
